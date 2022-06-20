@@ -346,7 +346,7 @@ The helper class then starts a solver and runs five simulations (to eliminate ou
 
 One of the easiest ways to send the evaluation back to HeuristicLab is to use a .NET TCP-Client. Once the solver is running, I start a TCP-Listener and wait for the solver to finish. Once it is done, it sends the evaluation using a TCP-Client to the Listener using the port passed via the commandline. This port is defined as a problem variable and can be changed easily.
 
-![port](img/port.png)
+![port](https://user-images.githubusercontent.com/53904763/174617346-0953fd60-1710-4398-97e0-c13b73c15ef0.png)
 
 These problem variables can be accessed in the code using the `vars` object, which contains all variables as parameters. The variables are stored as `object` types, so they have to be cast into their corresponding type before using them. If I would be running this program with the sequential engine, this is all I would really have to do. Since each port can only be used by one process simultaniously, I have to put in a bit more work to be able to use this code with the paralell engine.
 
@@ -427,12 +427,12 @@ After implementing the programmable problem, I save it to the disk.
 
 The hard part is done, now I just have to configure the genetic algorithm and watch it optimize.
 
-![new item](img/new_item.png)
-![genetic algorithm](img/genetic_algo.png)
+![New Item](https://user-images.githubusercontent.com/53904763/174617455-8ff1388d-d348-4d26-b08c-821e69bedbe4.png)
+![Genetic Algorithm](https://user-images.githubusercontent.com/53904763/174617490-cb11a0eb-8496-4f6b-a789-21c09c7269c2.png)
 
 Click on "New Item" (or Ctrl + N) and search for genetic algorithm. The one highlighted blue is the one I need. After clicking OK, I am presented with a blank canvas. This is were I import my previously developed programmable problem.
 
-![open problem](img/open_problem.png)
+![open_problem](https://user-images.githubusercontent.com/53904763/174617560-14e9c430-8894-4d5a-a728-50649424860c.png)
 
 After pressing the correct *Open* button (it's the lower one), I have to locate my previously saved problem and load it. This will import all the code and variables. Don't forget to compile the code if you open the problem for the first time or after you changed it.
 
@@ -440,13 +440,13 @@ To configure the genetic algorithm itself I use the *Algorithm* tab. This gives 
 
 The exact settings always depend on the use case and power of the machine running the algorithm. I found the biggest influence on quality to be the population size. Having this parameter at 150 or lower generated no usable solution. I got the best results with the following settings (the seed was selected randomly and is different for every run):
 
-![algorithm tab](img/algorithm_tab.png)
+![algorithm_tab](https://user-images.githubusercontent.com/53904763/174617607-c790c9ae-6a7c-433e-88c2-e5a5f25cf7ca.png)
 
 Some selections offer further configuration, for example in the Tournament Selector I can change the group size. In my case a group size of 5 worked quite well. There is no perfect configuration for this, it is best to try out different settings to see what works best.
 
 The *Results* tab is currently still empty. This is where the result will be displayed once the algorithm is started for the first time. Don't worry if the results are not visible immediately, they will show up after the first generation is complete and then update after each generation.
 
-![results tab](img/results_tab.png)
+![results_tab](https://user-images.githubusercontent.com/53904763/174617658-5b0fb236-4cdb-4744-bd05-1a6df9645700.png)
 
 ### Interpreting the results
 
@@ -460,32 +460,6 @@ The *Results* tab is currently still empty. This is where the result will be dis
 * **BestKnownQuality**: The best possible quality
 * **Qualities**: A graph displaying the quality values over the generations
 
-![quality graph](img/quality_graph.png)
+![quality_graph](https://user-images.githubusercontent.com/53904763/174617685-765ae508-4e04-4abb-814a-3a0d94f21b2f.png)
 
 The most important line is of course the blue one displaying the current best quality. If this line is not going down, meaning the quality isn't improving, the population size is probably too small. Having the worst quality rise in the middle is not a big problem. The worst quality staying below 3500 is also a good sign. It means that the simulation and the solver never failed.
-
-### Validating the results
-
-After clicking on the *Best Solution* entry you are presented with a detailed view of the solution.
-
-![best solution](img/result_vector.png)
-
-The earlier defined `RealVectorSolution` can be viewed here. I can now use these values in my reward function to validate it and run further tests. Using the calculated result with the same simulation setup as HeuristicLab results in similar results with almost every run having 0 blocking time. Now I want to visualize what my solver is doing with the calculated solution vector. I use the [dynstack website](https://dynstack.adaptop.at) as a frontend. After running a few testruns, I am pretty disappointed in the solution. Not a single run managed to produce under 300 seconds blocking time. I can't say for certain why this is, but after many hours of debugging the only possible culprit is the additional overhead of sending the solution to a different maschine instead of running everything locally.
-
-| Feature                               | Index | Calculated Points |
-|---------------------------------------|-------|-------------------|
-| Handover reward                       | 0     |  -287.03799       |
-| Remove from production                | 1     |   385.24801       |
-| Production at 100%                    | 2     |  -634.32494       |
-| Production at or above 75%            | 3     |   121.75450       |
-| Production at or above 25%            | 4     |   313.91136       |
-| Target contains Ready Block           | 5     |  -642.95994       |
-| Targets top Block is Ready            | 6     |  -751.73527       |
-| Free Ready Block                      | 7     |   405.90410       |
-| Target contains no Ready Block        | 8     |   757.72432       |
-| More Blocks above Ready Blocks        | 9     |  -957.19479       |
-| Less Blocks above Ready Blocks        | 10    |   111.62732       |
-| Less Blocks above Ready Block Factor  | 11    |    37.86666       |
-| Block removal                         | 12    |   578.80106       |
-
-While most of the results fall somewhere close to the hand-tweaked values, some of them are the complete opposite. For example, the *Block removal* parameter was at first set to -600, where as HeuristicLab set it to 578.80106. Judging why it did this is nearly impossible.
