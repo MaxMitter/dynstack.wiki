@@ -14,7 +14,7 @@ As for the settings, I used the [Training 2022 A - Medium](https://github.com/dy
 
 ## Solver
 
-My solver is based on the [starterkit solver](https://github.com/dynstack/dynstack/tree/main/starterkits/csharp) found on GitHub and uses the HS-Sync planner. The solver connects to the given port and waits for the simulation to send a new worldstate. Other than the default HotStorage planner, the HS-Sync planner connects to the simulation using a Request/Response pattern, meaning it has to respond to every request, regardless of if it finds a solution or not. Since the solver is stateless, I can just leave it running when starting a new simulation. While the messages between simulation and solver do contain an identification, the sync solver currently does not use it. This means the only way to have multiple simulations running at the same time is to connect them to different ports and start a solver for each one.
+My solver is based on the [starterkit solver](https://github.com/dynstack/dynstack/tree/main/starterkits/csharp) found on GitHub and uses the [HS-Sync](https://github.com/dynstack/dynstack/blob/main/starterkits/csharp/HS-Sync/SyncHSPlanner.cs) planner. The solver connects to the given port and waits for the simulation to send a new worldstate. Other than the default HotStorage planner, the HS-Sync planner connects to the simulation using a Request/Response pattern, meaning it has to respond to every request, regardless of if it finds a solution or not. Since the solver is stateless, I can just leave it running when starting a new simulation. While the messages between simulation and solver do contain an identification, the sync solver currently does not use it. This means the only way to have multiple simulations running at the same time is to connect them to different ports and start a solver for each one.
 
 ### Beam Search Algorithm
 
@@ -93,7 +93,7 @@ public Tuple<List<CraneMove>, double> GetBestMovesBeam(int depth, int width) {
 The reward function was developed and refined manually keeping in mind the most usefull moves in different situations. This resulted in the following parameters:
 
 | Feature                               | Index | Manually assigned points |
-|---------------------------------------|-------|--------------------------|
+|---------------------------------------|-------|-------------------------:|
 | Handover reward                       | 0     |  500                     |
 | Remove from production                | 1     |   25                     |
 | Production at 100%                    | 2     |  600                     |
